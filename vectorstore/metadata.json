@@ -1,0 +1,17 @@
+[
+    {
+        "chunk_id": "payment_policy.md_0",
+        "source": "payment_policy.md",
+        "text": "# Payment Policy\nDEMONSTRATION POLICY - FICTIONAL SAMPLE\n\n1. Customers should check their transaction history before reporting a duplicate charge.\n2. If a customer appears to have been charged twice for one order, the payment should be investigated.\n3. Customers should provide the order ID and relevant transaction details when contacting support.\n4. A pending transaction may be a temporary authorization rather than a completed charge.\n5. Support should not promise a refund until the transaction has been reviewed.\n6. Payment disputes should be escalated to the payment support team when necessary."
+    },
+    {
+        "chunk_id": "refund_policy.md_0",
+        "source": "refund_policy.md",
+        "text": "# Refund Policy\nDEMONSTRATION POLICY - FICTIONAL SAMPLE\n\n1. Customers may request a return within 30 days of receiving an eligible product.\n2. Products must be unused and returned in their original condition, subject to product eligibility.\n3. Refund requests are reviewed before approval.\n4. After an approved refund is processed, the amount generally reaches the original payment method within 5 to 7 business days.\n5. The actual refund timeline may depend on the payment provider or bank.\n6. Customers should contact support if an approved refund has not arrived after the expected processing period."
+    },
+    {
+        "chunk_id": "shipping_policy.md_0",
+        "source": "shipping_policy.md",
+        "text": "# Shipping Policy\nDEMONSTRATION POLICY - FICTIONAL SAMPLE\n\n1. Standard shipping generally takes 3 to 5 business days after an order is dispatched.\n2. Delivery timelines may vary depending on the customer's location.\n3. Customers can track their orders using the tracking ID provided after dispatch.\n4. If tracking information has not updated for more than 48 hours, customers should contact support.\n5. Orders that have not been dispatched may be eligible for address changes.\n6. Once an order has been dispatched, address changes may not be possible."
+    }
+]
