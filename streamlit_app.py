@@ -1,5 +1,5 @@
 
-import requests
+import sys
 import streamlit as st
 import sqlite3
 import json
@@ -10,11 +10,24 @@ from pathlib import Path
 # 1. CONFIGURATION
 # --------------------------------------------------
 
-API_URL = "http://127.0.0.1:8000/api/tickets"
+#API_URL = "http://127.0.0.1:8000/api/tickets"
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 DATABASE_PATH = PROJECT_ROOT / "data" / "database" / "support_tickets.db"
+# Ensure project root is available for package imports.
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
+from app.database.connection import initialize_database
+from app.services.ticket_service import (
+    create_ticket,
+    get_ticket,
+    list_tickets,
+    review_ticket
+)
+
+# Initialize SQLite database.
+initialize_database()
 
 def load_analytics_data():
     if not DATABASE_PATH.exists():
@@ -222,42 +235,60 @@ st.set_page_config(
 # 2. API HELPER
 # --------------------------------------------------
 
+# --------------------------------------------------
+# 2. LOCAL SERVICE HELPER
+# --------------------------------------------------
+
 def api_request(method, endpoint="", **kwargs):
 
+    method = method.upper()
+    data = kwargs.get("json") or {}
+
     try:
-        response = requests.request(
-            method,
-            f"{API_URL}{endpoint}",
-            timeout=180,
-            **kwargs
-        )
 
-        if response.status_code >= 400:
-            try:
-                detail = response.json().get("detail", response.text)
-            except ValueError:
-                detail = response.text
+        # Create ticket.
+        if method == "POST" and endpoint == "/":
+            return create_ticket(
+                data.get("customer_message", "")
+            )
 
-            st.error(f"API error: {detail}")
-            return None
+        # List tickets.
+        if method == "GET" and endpoint == "/":
+            return list_tickets()
 
-        return response.json()
+        # Retrieve one ticket.
+        if method == "GET" and endpoint.startswith("/"):
+            ticket_id = int(endpoint.strip("/"))
+            return get_ticket(ticket_id)
 
-    except requests.exceptions.ConnectionError:
-        st.error(
-            "Cannot connect to the backend. "
-            "Start FastAPI in another terminal."
-        )
+        # Review ticket.
+        if method == "POST" and endpoint.endswith("/review"):
+
+            ticket_id = int(
+                endpoint.strip("/").split("/")[0]
+            )
+
+            return review_ticket(
+                ticket_id=ticket_id,
+                decision=data.get("decision"),
+                approved_response=data.get(
+                    "approved_response"
+                ),
+                reviewer_notes=data.get(
+                    "reviewer_notes"
+                )
+            )
+
+        st.error("Unsupported service operation.")
         return None
 
-    except requests.exceptions.Timeout:
-        st.error("The request timed out. Try again.")
+    except ValueError as error:
+        st.error(str(error))
         return None
 
-    except requests.exceptions.RequestException as error:
-        st.error(f"Request failed: {error}")
+    except Exception as error:
+        st.error(f"Service error: {error}")
         return None
-
 
 # --------------------------------------------------
 # 3. HEADER

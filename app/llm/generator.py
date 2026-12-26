@@ -18,12 +18,30 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+
+def get_config_value(key, default=None):
+    value = os.getenv(key)
+
+    if value:
+        return value
+
+    try:
+        import streamlit as st
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
+GROQ_API_KEY = get_config_value("GROQ_API_KEY")
+GROQ_MODEL = get_config_value(
+    "GROQ_MODEL",
+    "openai/gpt-oss-20b"
+)
 
 if not GROQ_API_KEY:
     raise EnvironmentError(
-        "GROQ_API_KEY is missing. Add it to the project root .env file."
+        "GROQ_API_KEY is missing. Configure it in .env "
+        "or Streamlit Cloud Secrets."
     )
 
 
